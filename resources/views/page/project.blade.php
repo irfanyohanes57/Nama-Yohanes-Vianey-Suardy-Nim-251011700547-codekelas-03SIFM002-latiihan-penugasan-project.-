@@ -46,6 +46,17 @@
             <li><a href="/mahasiswa">Profile</a></li>
             <li><a href="/project">Project</a></li>
             <li><a href="/about">About</a></li>
+            @auth
+                <li><a href="{{ route('admin.index') }}">Admin</a></li>
+                <li>
+                    <form method="POST" action="{{ route('logout') }}" style="display:inline">
+                        @csrf
+                        <button type="submit" style="background:none;border:0;color:white;font-size:16px;font-weight:500;cursor:pointer;padding:0">Logout</button>
+                    </form>
+                </li>
+            @else
+                <li><a href="{{ route('login') }}">Login</a></li>
+            @endauth
         </ul>
     </nav>
 

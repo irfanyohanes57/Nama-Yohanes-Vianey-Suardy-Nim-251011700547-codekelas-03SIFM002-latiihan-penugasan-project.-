@@ -73,6 +73,16 @@
                     About
                 </a>
 
+                @auth
+                    <a href="{{ route('admin.index') }}" style="color: white; text-decoration: none; margin-left: 25px;">Admin</a>
+                    <form method="POST" action="{{ route('logout') }}" style="display: inline; margin-left: 25px;">
+                        @csrf
+                        <button type="submit" style="background: none; border: 0; color: white; cursor: pointer; font: inherit; padding: 0;">Logout</button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" style="color: white; text-decoration: none; margin-left: 25px;">Login</a>
+                @endauth
+
             </div>
 
         </div>
