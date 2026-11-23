@@ -87,13 +87,6 @@
         <div class="main">
             <div class="topbar">
                 <span>Halo, {{ auth()->user()->name ?? 'Administrator' }}</span>
-<<<<<<< HEAD
-=======
-                <form method="POST" action="{{ route('logout') }}" style="margin:0">
-                    @csrf
-                    <button type="submit" class="btn btn-danger btn-sm">Logout</button>
-                </form>
->>>>>>> 0a87a649860bf876ba1c880e17cc964be8668163
             </div>
 
             <div class="content">
