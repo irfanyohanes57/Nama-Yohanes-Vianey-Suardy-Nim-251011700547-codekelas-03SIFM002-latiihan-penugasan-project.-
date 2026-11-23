@@ -34,7 +34,10 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 Route::middleware(['auth', IsAdmin::class])->group(function () {
     Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
     Route::get('/admin/projects', [AdminController::class, 'index']);
+<<<<<<< HEAD
     Route::get('/admin/export-pdf', [AdminController::class, 'exportPdf'])->name('admin.export');
+=======
+>>>>>>> 0a87a649860bf876ba1c880e17cc964be8668163
     Route::get('/admin/create', [AdminController::class, 'create'])->name('admin.create');
     Route::post('/admin', [AdminController::class, 'store'])->name('admin.store');
     Route::get('/admin/{perangkat}/edit', [AdminController::class, 'edit'])->whereNumber('perangkat')->name('admin.edit');

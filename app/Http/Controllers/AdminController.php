@@ -13,9 +13,12 @@ class AdminController extends Controller
 {
     private const KATEGORI = ['Hardware', 'Software', 'Periferal'];
 
+<<<<<<< HEAD
     // Lebar maksimal gambar di PDF (px). Gambar diperkecil supaya PDF ringan.
     private const LEBAR_FOTO = 160;
 
+=======
+>>>>>>> 0a87a649860bf876ba1c880e17cc964be8668163
     public function index()
     {
         $perangkat = Perangkat::orderBy('id')->get();
@@ -23,6 +26,7 @@ class AdminController extends Controller
         return view('admin.admin', compact('perangkat'));
     }
 
+<<<<<<< HEAD
     /**
      * Export PDF -> dibuka di browser (preview), TIDAK langsung download.
      */
@@ -132,6 +136,8 @@ class AdminController extends Controller
         return 'data:' . $mime . ';base64,' . base64_encode($isi);
     }
 
+=======
+>>>>>>> 0a87a649860bf876ba1c880e17cc964be8668163
     public function create()
     {
         return view('admin.form', [
