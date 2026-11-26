@@ -6,27 +6,23 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+    // Kolom "role" sudah dibuat di migrasi add_username_role_to_users_table,
+    // jadi di sini cukup menambah phone dan address (dilewati kalau sudah ada).
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            //
-            $table->string('phone') ->nullable();
-            $table->string('address') ->nullable();
-            });
+        foreach (['phone', 'address'] as $kolom) {
+            if (! Schema::hasColumn('users', $kolom)) {
+                Schema::table('users', fn (Blueprint $table) => $table->string($kolom)->nullable());
+            }
+        }
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-        //
-        $table->dropcolumn('phone');
-        $table->dropcolumn('address');
-        });
+        foreach (['phone', 'address'] as $kolom) {
+            if (Schema::hasColumn('users', $kolom)) {
+                Schema::table('users', fn (Blueprint $table) => $table->dropColumn($kolom));
+            }
+        }
     }
 };

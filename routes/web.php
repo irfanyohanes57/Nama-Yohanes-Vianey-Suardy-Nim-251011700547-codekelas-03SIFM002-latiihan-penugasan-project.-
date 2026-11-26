@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MahasiswaController;
+use App\Http\Controllers\UserController;
 use App\Http\Middleware\IsAdmin;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +33,14 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 // ===== Admin: kelola data perangkat (CRUD) - wajib login sebagai admin =====
 Route::middleware(['auth', IsAdmin::class])->group(function () {
+    Route::view('/admin/dashboard', 'admin.dashboard')->name('admin.dashboard');
+
+    // Data Users
+    Route::get('/admin/users', [UserController::class, 'index'])->name('admin.users.index');
+    Route::post('/admin/users', [UserController::class, 'store'])->name('admin.users.store');
+    Route::put('/admin/users/{user}', [UserController::class, 'update'])->whereNumber('user')->name('admin.users.update');
+    Route::delete('/admin/users/{user}', [UserController::class, 'destroy'])->whereNumber('user')->name('admin.users.destroy');
+
     Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
     Route::get('/admin/projects', [AdminController::class, 'index']);
     Route::get('/admin/export-pdf', [AdminController::class, 'exportPdf'])->name('admin.export');

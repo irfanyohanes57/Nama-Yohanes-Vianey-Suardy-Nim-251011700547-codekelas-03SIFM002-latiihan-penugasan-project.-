@@ -43,7 +43,7 @@
 @section('content')
     <div class="page-header">
         <div>
-            <h1>Admin Dashboard</h1>
+            <h1>Data Project</h1>
             <p>Halaman Kelola Projects</p>
         </div>
         <div style="display:flex; gap:8px; flex-shrink:0;">

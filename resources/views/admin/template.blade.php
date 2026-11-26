@@ -1,106 +1,114 @@
-@php
-    $bgKampus = 'images/kampus.jpg';
-@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Admin Panel')</title>
+    <title>@yield('title', 'Admin Web Profile')</title>
     <style>
         * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: #212529;
-            font-size: 14px;
-            background-color: #f4f6f9;
-            background-image:
-                linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.55)),
-                url('{{ asset($bgKampus) }}');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            background-attachment: fixed;
-        }
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 14px; color: #212529; background: #f8f9fa; min-height: 100vh; display: flex; flex-direction: column; }
+
+        /* Navbar kuning */
+        .navbar { background: #ffc107; display: flex; justify-content: space-between; align-items: center; padding: 8px 20px; min-height: 58px; gap: 12px; }
+        .brand { display: flex; align-items: center; gap: 10px; color: #14366f; text-decoration: none; line-height: 1.15; }
+        .brand img { height: 42px; }
+        .brand small { display: block; font-size: 11px; font-weight: 600; }
+        .brand strong { display: block; font-size: 18px; }
+        .nav-kanan { display: flex; align-items: center; gap: 20px; }
+        .nav-kanan > a, .nav-kanan summary { color: #fff; text-decoration: none; cursor: pointer; }
+        .dropdown { position: relative; }
+        .dropdown summary { list-style: none; }
+        .dropdown summary::-webkit-details-marker { display: none; }
+        .dropdown summary::after { content: " \25BE"; }
+        .dropdown-menu { position: absolute; right: 0; top: 30px; background: #fff; border: 1px solid #dee2e6; border-radius: 6px; padding: 6px 0; min-width: 150px; z-index: 10; box-shadow: 0 6px 16px rgba(0,0,0,.12); }
+        .dropdown-menu a, .dropdown-menu button { display: block; width: 100%; padding: 8px 16px; border: 0; background: none; text-align: left; font: inherit; color: #212529; text-decoration: none; cursor: pointer; }
+        .dropdown-menu a:hover, .dropdown-menu button:hover { background: #f1f3f5; }
 
         /* Layout */
-        .wrapper { display: flex; min-height: 100vh; }
-
-        /* Sidebar */
-        .sidebar { width: 210px; background: #212529; color: #fff; flex-shrink: 0; }
-        .sidebar-title { padding: 18px 20px; font-size: 16px; font-weight: 700; border-bottom: 1px solid #343a40; }
-        .sidebar ul { list-style: none; margin: 0; padding: 10px 0; }
-        .sidebar ul li a { display: block; padding: 10px 20px; color: #adb5bd; text-decoration: none; }
-        .sidebar ul li a:hover, .sidebar ul li a.active { background: #343a40; color: #fff; }
-
-        .sidebar form { margin: 0; }
-        .sidebar .logout { display: block; width: 100%; text-align: left; padding: 10px 20px; border: 0; background: #dc3545; color: #fff; font: inherit; cursor: pointer; }
-        .sidebar .logout:hover { background: #bb2d3b; }
-
-        /* Konten */
+        .wrapper { display: flex; flex: 1; }
+        .sidebar { width: 210px; background: #343a40; color: #fff; flex-shrink: 0; }
+        .sidebar-title { text-align: center; font-size: 19px; padding: 8px 10px 20px; }
+        .sidebar a { display: block; padding: 12px 18px; color: #fff; text-decoration: none; }
+        .sidebar a:hover, .sidebar a.active { background: #495057; }
         .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-        .topbar { background: rgba(255, 255, 255, 0.9); padding: 14px 25px; display: flex; justify-content: flex-end; align-items: center; gap: 15px; border-bottom: 1px solid #dee2e6; }
-        .topbar span { color: #495057; }
-        .content { padding: 25px; flex: 1; }
-        .footer { text-align: center; padding: 15px; color: #495057; font-size: 12px; background: rgba(255, 255, 255, 0.85); }
+        .content { padding: 28px 40px; flex: 1; }
+        .footer { text-align: center; padding: 20px; background: #fff; border-top: 1px solid #dee2e6; }
 
-        /* Komponen umum */
-        .btn { display: inline-block; padding: 6px 12px; border-radius: 4px; border: 0; color: #fff; text-decoration: none; font-size: 13px; cursor: pointer; }
+        /* Komponen */
+        .page-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 12px; }
+        .page-title h1 { margin: 0; font-size: 26px; font-weight: 500; }
+        .card { background: #fff; border: 0; border-radius: 6px; padding: 20px; box-shadow: 0 1px 6px rgba(0,0,0,.08); }
+        .btn { display: inline-block; padding: 8px 14px; border-radius: 5px; border: 0; color: #fff; text-decoration: none; font-size: 13px; cursor: pointer; font-family: inherit; }
         .btn-primary { background: #0d6efd; }
         .btn-warning { background: #ffc107; color: #212529; }
         .btn-danger { background: #dc3545; }
         .btn-secondary { background: #6c757d; }
         .btn-sm { padding: 4px 10px; font-size: 12px; }
 
-        /* Notifikasi */
+        /* Notifikasi pojok kanan atas */
+        .toast { position: fixed; top: 70px; right: 20px; z-index: 20; padding: 14px 20px; border-radius: 5px; color: #fff; box-shadow: 0 6px 16px rgba(0,0,0,.2); }
+        .toast-sukses { background: #198754; }
+        .toast-gagal { background: #dc3545; }
         .alert { padding: 12px 16px; border-radius: 4px; margin-bottom: 18px; }
-        .alert-success { background: #d1e7dd; color: #0f5132; border: 1px solid #badbcc; }
         .alert-danger { background: #f8d7da; color: #842029; border: 1px solid #f5c2c7; }
 
         @media (max-width: 768px) {
             .wrapper { flex-direction: column; }
             .sidebar { width: 100%; }
+            .content { padding: 16px; }
         }
     </style>
     @stack('styles')
 </head>
 <body>
-    <div class="wrapper">
-
-        <!-- SIDEBAR -->
-        <aside class="sidebar">
-            <div class="sidebar-title">Admin Panel</div>
-            <ul>
-                <li><a href="/">Home</a></li>
-                <li><a href="{{ route('admin.index') }}" class="active">Projects</a></li>
-                <li>
+    <header class="navbar">
+        <a class="brand" href="{{ route('admin.dashboard') }}">
+            {{-- Simpan logo kampus sebagai public/images/logo.png supaya muncul di sini --}}
+            @if (file_exists(public_path('images/logo.png')))
+                <img src="{{ asset('images/logo.png') }}" alt="Logo">
+            @endif
+            <span><small>UNIVERSITAS PAMULANG</small><strong>SISTEM INFORMASI</strong></span>
+        </a>
+        <div class="nav-kanan">
+            <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+            <details class="dropdown">
+                <summary>{{ auth()->user()->name ?? 'Administrator' }}</summary>
+                <div class="dropdown-menu">
+                    <a href="/">Lihat Website</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="logout">Logout</button>
+                        <button type="submit">Logout</button>
                     </form>
-                </li>
-            </ul>
+                </div>
+            </details>
+        </div>
+    </header>
+
+    <div class="wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-title">Admin Menu</div>
+            <a href="{{ route('admin.dashboard') }}" @class(['active' => request()->routeIs('admin.dashboard')])>Dashboard</a>
+            <a href="{{ route('admin.index') }}" @class(['active' => request()->routeIs('admin.index', 'admin.create', 'admin.edit')])>Data Project</a>
+            <a href="{{ route('admin.users.index') }}" @class(['active' => request()->routeIs('admin.users.*')])>Data Users</a>
         </aside>
 
-        <!-- AREA UTAMA -->
         <div class="main">
-            <div class="topbar">
-                <span>Halo, {{ auth()->user()->name ?? 'Administrator' }}</span>
-            </div>
-
-            <div class="content">
-                @if (session('sukses'))
-                    <div class="alert alert-success">{{ session('sukses') }}</div>
-                @endif
-
+            <main class="content">
                 @yield('content')
-            </div>
-
-            <div class="footer">&copy; 2026 Admin Panel - PRODI SI UNPAM</div>
+            </main>
+            <footer class="footer">&copy; 2026 MyProfile. All rights reserved.</footer>
         </div>
     </div>
 
+    @if (session('sukses'))
+        <div class="toast toast-sukses">{{ session('sukses') }}</div>
+    @endif
+    @if (session('gagal'))
+        <div class="toast toast-gagal">{{ session('gagal') }}</div>
+    @endif
+    <script>
+        setTimeout(() => document.querySelectorAll('.toast').forEach(t => t.remove()), 3500);
+    </script>
     @stack('scripts')
 </body>
 </html>

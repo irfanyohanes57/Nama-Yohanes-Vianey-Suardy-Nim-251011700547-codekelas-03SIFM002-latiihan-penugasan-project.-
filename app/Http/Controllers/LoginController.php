@@ -11,7 +11,7 @@ class LoginController extends Controller
     public function index()
     {
         if (Auth::check()) {
-            return redirect()->route('admin.index');
+            return redirect()->route('admin.dashboard');
         }
 
         return view('login');
@@ -42,7 +42,7 @@ class LoginController extends Controller
                 return back()->withErrors(['username' => 'Akun ini bukan admin.'])->onlyInput('username');
             }
 
-            return redirect()->intended(route('admin.index'));
+            return redirect()->intended(route('admin.dashboard'));
         }
 
         return back()->withErrors(['username' => 'Username atau password salah.'])->onlyInput('username');
