@@ -10,16 +10,23 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::orderBy('id')->get();
+        return view('admin.users');
+    }
 
-        return view('admin.users', compact('users'));
+    // Data JSON untuk DataTables (AJAX)
+    public function list()
+    {
+        return response()->json([
+            'message' => 'Data user berhasil diambil.',
+            'data' => User::orderBy('id')->get(),
+        ]);
     }
 
     public function store(Request $request)
     {
         User::create($this->validasi($request));
 
-        return redirect()->route('admin.users.index')->with('sukses', 'User berhasil ditambahkan.');
+        return response()->json(['message' => 'User berhasil ditambahkan.']);
     }
 
     public function update(Request $request, User $user)
@@ -33,23 +40,23 @@ class UserController extends Controller
 
         // Cegah admin mencabut hak admin miliknya sendiri
         if ($user->is($request->user()) && $data['role'] !== 'admin') {
-            return back()->with('gagal', 'Role akun yang sedang dipakai tidak boleh diubah.');
+            return response()->json(['message' => 'Role akun yang sedang dipakai tidak boleh diubah.'], 403);
         }
 
         $user->update($data);
 
-        return redirect()->route('admin.users.index')->with('sukses', 'User berhasil diubah.');
+        return response()->json(['message' => 'User berhasil diubah.']);
     }
 
     public function destroy(Request $request, User $user)
     {
         if ($user->is($request->user())) {
-            return back()->with('gagal', 'Akun yang sedang dipakai tidak bisa dihapus.');
+            return response()->json(['message' => 'Akun yang sedang dipakai tidak bisa dihapus.'], 403);
         }
 
         $user->delete();
 
-        return redirect()->route('admin.users.index')->with('sukses', 'User berhasil dihapus.');
+        return response()->json(['message' => 'User berhasil dihapus.']);
     }
 
     private function validasi(Request $request, ?User $user = null): array

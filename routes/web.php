@@ -37,6 +37,7 @@ Route::middleware(['auth', IsAdmin::class])->group(function () {
 
     // Data Users
     Route::get('/admin/users', [UserController::class, 'index'])->name('admin.users.index');
+    Route::get('/admin/users-list', [UserController::class, 'list'])->name('admin.users.list');
     Route::post('/admin/users', [UserController::class, 'store'])->name('admin.users.store');
     Route::put('/admin/users/{user}', [UserController::class, 'update'])->whereNumber('user')->name('admin.users.update');
     Route::delete('/admin/users/{user}', [UserController::class, 'destroy'])->whereNumber('user')->name('admin.users.destroy');

@@ -3,26 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin Web Profile')</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css">
     <style>
         * { box-sizing: border-box; }
         body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 14px; color: #212529; background: #f8f9fa; min-height: 100vh; display: flex; flex-direction: column; }
 
         /* Navbar kuning */
-        .navbar { background: #ffc107; display: flex; justify-content: space-between; align-items: center; padding: 8px 20px; min-height: 58px; gap: 12px; }
+        .atas { background: #ffc107; display: flex; justify-content: space-between; align-items: center; padding: 8px 20px; min-height: 58px; gap: 12px; }
         .brand { display: flex; align-items: center; gap: 10px; color: #14366f; text-decoration: none; line-height: 1.15; }
         .brand img { height: 42px; }
         .brand small { display: block; font-size: 11px; font-weight: 600; }
         .brand strong { display: block; font-size: 18px; }
         .nav-kanan { display: flex; align-items: center; gap: 20px; }
-        .nav-kanan > a, .nav-kanan summary { color: #fff; text-decoration: none; cursor: pointer; }
-        .dropdown { position: relative; }
-        .dropdown summary { list-style: none; }
-        .dropdown summary::-webkit-details-marker { display: none; }
-        .dropdown summary::after { content: " \25BE"; }
-        .dropdown-menu { position: absolute; right: 0; top: 30px; background: #fff; border: 1px solid #dee2e6; border-radius: 6px; padding: 6px 0; min-width: 150px; z-index: 10; box-shadow: 0 6px 16px rgba(0,0,0,.12); }
-        .dropdown-menu a, .dropdown-menu button { display: block; width: 100%; padding: 8px 16px; border: 0; background: none; text-align: left; font: inherit; color: #212529; text-decoration: none; cursor: pointer; }
-        .dropdown-menu a:hover, .dropdown-menu button:hover { background: #f1f3f5; }
+        .nav-kanan > a, .nav-kanan .menu-user { color: #fff; text-decoration: none; background: none; border: 0; padding: 0; }
 
         /* Layout */
         .wrapper { display: flex; flex: 1; }
@@ -34,23 +31,9 @@
         .content { padding: 28px 40px; flex: 1; }
         .footer { text-align: center; padding: 20px; background: #fff; border-top: 1px solid #dee2e6; }
 
-        /* Komponen */
         .page-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 12px; }
         .page-title h1 { margin: 0; font-size: 26px; font-weight: 500; }
-        .card { background: #fff; border: 0; border-radius: 6px; padding: 20px; box-shadow: 0 1px 6px rgba(0,0,0,.08); }
-        .btn { display: inline-block; padding: 8px 14px; border-radius: 5px; border: 0; color: #fff; text-decoration: none; font-size: 13px; cursor: pointer; font-family: inherit; }
-        .btn-primary { background: #0d6efd; }
-        .btn-warning { background: #ffc107; color: #212529; }
-        .btn-danger { background: #dc3545; }
-        .btn-secondary { background: #6c757d; }
-        .btn-sm { padding: 4px 10px; font-size: 12px; }
-
-        /* Notifikasi pojok kanan atas */
-        .toast { position: fixed; top: 70px; right: 20px; z-index: 20; padding: 14px 20px; border-radius: 5px; color: #fff; box-shadow: 0 6px 16px rgba(0,0,0,.2); }
-        .toast-sukses { background: #198754; }
-        .toast-gagal { background: #dc3545; }
-        .alert { padding: 12px 16px; border-radius: 4px; margin-bottom: 18px; }
-        .alert-danger { background: #f8d7da; color: #842029; border: 1px solid #f5c2c7; }
+        .card { border: 0; padding: 20px; box-shadow: 0 1px 6px rgba(0,0,0,.08); }
 
         @media (max-width: 768px) {
             .wrapper { flex-direction: column; }
@@ -61,7 +44,7 @@
     @stack('styles')
 </head>
 <body>
-    <header class="navbar">
+    <header class="atas">
         <a class="brand" href="{{ route('admin.dashboard') }}">
             {{-- Simpan logo kampus sebagai public/images/logo.png supaya muncul di sini --}}
             @if (file_exists(public_path('images/logo.png')))
@@ -71,16 +54,18 @@
         </a>
         <div class="nav-kanan">
             <a href="{{ route('admin.dashboard') }}">Dashboard</a>
-            <details class="dropdown">
-                <summary>{{ auth()->user()->name ?? 'Administrator' }}</summary>
-                <div class="dropdown-menu">
-                    <a href="/">Lihat Website</a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit">Logout</button>
-                    </form>
-                </div>
-            </details>
+            <div class="dropdown">
+                <button class="menu-user dropdown-toggle" type="button" data-bs-toggle="dropdown">{{ auth()->user()->name ?? 'Administrator' }}</button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="/">Lihat Website</a></li>
+                    <li>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="dropdown-item">Logout</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
         </div>
     </header>
 
@@ -100,14 +85,16 @@
         </div>
     </div>
 
-    @if (session('sukses'))
-        <div class="toast toast-sukses">{{ session('sukses') }}</div>
-    @endif
-    @if (session('gagal'))
-        <div class="toast toast-gagal">{{ session('gagal') }}</div>
-    @endif
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/2.1.8/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
     <script>
-        setTimeout(() => document.querySelectorAll('.toast').forEach(t => t.remove()), 3500);
+        toastr.options = { positionClass: 'toast-top-right', timeOut: 3000, progressBar: true };
+        @if (session('sukses'))
+            toastr.success(@json(session('sukses')));
+        @endif
     </script>
     @stack('scripts')
 </body>
